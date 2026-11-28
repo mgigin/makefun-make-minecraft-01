@@ -1,3 +1,4 @@
+// Fliprock Isles - Freebuff build 2026-11-28
 // Keyboard, mouse and pointer lock. Keys are tracked while held, the mouse reports its movement per
 // frame, and the pick's two buttons are held states the game polls.
 export function createInput(canvas) {

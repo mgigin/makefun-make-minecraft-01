@@ -1,3 +1,4 @@
+// Fliprock Isles - Freebuff build 2026-11-28
 // Boot, the run's state machine and the one loop: title showreel, play, pause, win and loss. The
 // voxel world, the miner, the shards, the sky and the HUD are separate modules behind this file.
 import * as THREE from 'three';
@@ -6,6 +7,7 @@ import {
 } from './config.js';
 import { createRandom } from './random.js';
 import { createWorld } from './world.js';
+import { createCastle } from './castle.js';
 import { createPlayer } from './player.js';
 import { createShards } from './shards.js';
 import { createSky } from './sky.js';
@@ -42,6 +44,7 @@ scene.add(new THREE.AmbientLight(0xc2ccdd, 0.75));
 const sky = createSky(scene, createRandom(SEED + 13));
 const world = createWorld(SEED);
 scene.add(world.group);
+const castle = createCastle(world, scene);
 const decor = createDecor(world, SEED);
 scene.add(decor.group);
 const shards = createShards(scene, world, SEED);
@@ -98,6 +101,7 @@ function syncHud() {
 
 function resetRun() {
   world.restore();
+  castle.apply();
   shards.reset();
   run.hearts = MAX_HEARTS;
   run.inventory = { [MOSS]: 10, [SOIL]: 22, [STONE]: 18, [BASALT]: 8 };
@@ -355,7 +359,7 @@ function frame(now) {
 // A small handle for the maker's own screenshots and the browser console: `tick(seconds)` advances
 // the real rules at a fixed step even when the page is not the focused tab.
 window.__fliprock = {
-  player, world, shards, run, camera, scene, renderer, start, restart, endGame, hud,
+  player, world, castle, shards, run, camera, scene, renderer, start, restart, endGame, hud,
   tick(seconds = 1 / 60) {
     const dt = 1 / 60;
     const steps = Math.max(1, Math.min(1800, Math.round(seconds / dt)));

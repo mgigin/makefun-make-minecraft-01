@@ -1,3 +1,4 @@
+// Fliprock Isles - Freebuff build 2026-11-28
 // The heads-up display and its screens, kept in the page's own DOM: shard count, hearts, gravity
 // state, the block hotbar, toasts, and the win, loss and pause overlays.
 import { BLOCKS, HOTBAR, MAX_HEARTS } from './config.js';

@@ -1,3 +1,4 @@
+// Fliprock Isles - Freebuff build 2026-11-28
 // Scene 3: a built pier of ridgestone and duskrock running out over the void, both isles in view.
 const game = window.__fliprock;
 game.start();

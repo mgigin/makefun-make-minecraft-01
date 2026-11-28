@@ -1,3 +1,4 @@
+// Fliprock Isles - Freebuff build 2026-11-28
 // The sky over the isles: a dusk gradient dome, quiet stars, drifting dust and a handful of far
 // rocks that give the drop some scale. All of it is generated, none of it is loaded.
 import * as THREE from 'three';

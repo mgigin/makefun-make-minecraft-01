@@ -1,3 +1,4 @@
+// Fliprock Isles - Freebuff build 2026-11-28
 // A seeded random generator (mulberry32) so the isles, the shards and the ore all fall the same
 // way every visit, plus the small helper the rest of the game shares.
 export function createRandom(seed) {

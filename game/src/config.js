@@ -1,3 +1,4 @@
+// Fliprock Isles - Freebuff build 2026-11-28
 // Fliprock Isles: every number that shapes the two islands, the miner and the fall, in one place.
 // One block is one unit; the world is measured in blocks.
 

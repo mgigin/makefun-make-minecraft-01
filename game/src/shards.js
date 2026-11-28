@@ -1,3 +1,4 @@
+// Fliprock Isles - Freebuff build 2026-11-28
 // The twelve Sky Shards: six hovering over the low isle, six hanging under the inverted one. Each
 // bobs and turns, casts a soft cyan halo, and is gathered by walking into it.
 import * as THREE from 'three';

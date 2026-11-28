@@ -1,3 +1,4 @@
+// Fliprock Isles - Freebuff build 2026-11-28
 // The voxel world: two islands of blocks in one Map, generated from the seed, meshed into a single
 // buffer geometry (only faces that touch air), and queried by a fast voxel raycast for mining.
 import * as THREE from 'three';

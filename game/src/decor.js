@@ -1,3 +1,4 @@
+// Fliprock Isles - Freebuff build 2026-11-28
 // Surface dressing that is not made of blocks: sunmoss tufts on the low isle, hanging fronds under
 // the inverted one, and a scatter of pebbles. Instanced, so a few hundred cost one draw call.
 import * as THREE from 'three';

@@ -1,8 +1,13 @@
+// Fliprock Isles - Freebuff build 2026-11-28
 // The miner's body and eyes: an axis-aligned box walking on voxels, a camera that rolls a half
 // turn when gravity is inverted, and the aim ray the pick uses.
 import * as THREE from 'three';
 import { PLAYER } from './config.js';
 import { clamp } from './random.js';
+
+// A jump pressed this long before the feet touch down is still honoured on landing. Short enough
+// that it never feels like the game jumps for you, long enough to forgive a frame of timing.
+const JUMP_BUFFER = 0.12;
 
 export function createPlayer(world) {
   const half = PLAYER.height / 2;
@@ -15,6 +20,7 @@ export function createPlayer(world) {
     pitch: -0.1,
     grounded: false,
     coyote: 0,
+    jumpBuffer: 0,
     roll: 0,
     walk: 0,
     bob: 0,
@@ -47,6 +53,7 @@ export function createPlayer(world) {
     state.vel.set(0, 0, 0);
     state.grounded = true;
     state.coyote = PLAYER.coyote;
+    state.jumpBuffer = 0;
     state.roll = g > 0 ? 0 : Math.PI;
     state.bob = 0;
   }
@@ -99,10 +106,13 @@ export function createPlayer(world) {
     state.vel.x += (wx * PLAYER.speed - state.vel.x) * blend;
     state.vel.z += (wz * PLAYER.speed - state.vel.z) * blend;
 
-    if (controls.jump && (state.grounded || state.coyote > 0)) {
+    // Only a fresh press feeds the buffer; holding Space never re-arms it, so no bunnyhop.
+    state.jumpBuffer = controls.jump ? JUMP_BUFFER : Math.max(0, state.jumpBuffer - dt);
+    if (state.jumpBuffer > 0 && (state.grounded || state.coyote > 0)) {
       state.vel.y = state.g * PLAYER.jump;
       state.grounded = false;
       state.coyote = 0;
+      state.jumpBuffer = 0;
       events.jumped = true;
     }
 

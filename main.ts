@@ -1,3 +1,4 @@
+// Fliprock Isles - Freebuff build 2026-11-28
 // Fliprock Isles — the hand-in program (Node 22+, standard library only).
 //
 // The game itself is the static folder game/ (index.html, src/*.js and the vendored three.js build);

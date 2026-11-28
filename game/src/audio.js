@@ -1,3 +1,4 @@
+// Fliprock Isles - Freebuff build 2026-11-28
 // Fliprock's sounds, synthesised with Web Audio: mining clicks, a block's thud, a shard's chime,
 // the gravity flip's whoosh, and the two endings. No files, no network.
 let ctx = null;

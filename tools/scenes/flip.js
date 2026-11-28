@@ -1,3 +1,4 @@
+// Fliprock Isles - Freebuff build 2026-11-28
 // Scene 2: gravity inverted, standing under the high isle, one shard hanging in the dark.
 const game = window.__fliprock;
 game.start();

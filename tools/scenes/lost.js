@@ -1,3 +1,4 @@
+// Fliprock Isles - Freebuff build 2026-11-28
 // Scene 4: the loss screen, with the isles dimmed behind it and a real run's numbers.
 const game = window.__fliprock;
 game.start();

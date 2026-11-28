@@ -1,3 +1,4 @@
+// Fliprock Isles - Freebuff build 2026-11-28
 // A tiny screenshot tool over the Chrome DevTools Protocol: launch headless Chrome, open a URL,
 // collect console errors, wait for window.__fliprockReady, then save a viewport JPEG.
 // Usage: node tools/shoot.mjs <url> <out.jpg> [waitMs]

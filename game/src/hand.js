@@ -1,3 +1,4 @@
+// Fliprock Isles - Freebuff build 2026-11-28
 // The miner's pick, drawn in its own little scene over the world so it never clips into a wall.
 // It sways with the walk and swings while a block is being mined.
 import * as THREE from 'three';
