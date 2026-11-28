@@ -1,0 +1,6 @@
+[
+  { "file": "1-fliprock-isles.jpg", "scene": "title", "shows": "title screen, both isles and the ringed planet" },
+  { "file": "2-the-flip.jpg", "scene": "flip", "shows": "gravity inverted, walking the underside of the high isle with a Sky Shard hanging below" },
+  { "file": "3-the-pier.jpg", "scene": "build", "shows": "a ridgestone pier built out over the void, the inverted isle overhead" },
+  { "file": "4-the-void.jpg", "scene": "lost", "shows": "the loss screen after all three hearts fall to the void" }
+]

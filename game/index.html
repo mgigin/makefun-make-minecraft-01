@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fliprock Isles — a voxel gravity sandbox</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23090d18'/%3E%3Cpath d='M16 5l9 11-9 11-9-11z' fill='%238ce8ff'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ink: #e9f3f1;
+    --muted: rgba(233, 243, 241, 0.62);
+    --gold: #ffcf87;
+    --cyan: #8fe9ff;
+    --panel: rgba(8, 12, 22, 0.62);
+    --line: rgba(255, 220, 160, 0.2);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #05070f; color: var(--ink); }
+  body { font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* ---- screens ---- */
+  .screen {
+    position: fixed; inset: 0; z-index: 10;
+    display: flex; align-items: center;
+    transition: opacity 0.45s ease, visibility 0.45s;
+  }
+  .screen.hidden, #hud.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+  .screen.title {
+    background:
+      radial-gradient(1200px 800px at 78% 30%, rgba(255, 170, 90, 0.12), transparent 60%),
+      linear-gradient(100deg, rgba(4, 6, 14, 0.95) 0%, rgba(4, 6, 14, 0.86) 34%, rgba(4, 6, 14, 0.3) 66%, rgba(4, 6, 14, 0.55) 100%);
+  }
+  .title-inner { max-width: 640px; padding: 7vh 6vw; }
+  .kicker {
+    margin: 0; font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+    font-size: 11px; letter-spacing: 0.34em; text-transform: uppercase; color: var(--gold);
+  }
+  .title h1 {
+    margin: 0.22em 0 0.12em; font-family: Georgia, "Times New Roman", serif; font-weight: 400;
+    font-size: clamp(62px, 9.4vw, 124px); line-height: 0.86; letter-spacing: 0.03em;
+    color: #f7eeda; text-shadow: 0 10px 60px rgba(0, 0, 0, 0.65), 0 0 90px rgba(255, 184, 100, 0.14);
+  }
+  .title h1 span { display: block; color: var(--gold); font-style: italic; letter-spacing: 0.06em; }
+  .lede { max-width: 540px; margin: 20px 0 0; font-size: 16px; line-height: 1.7; color: var(--muted); }
+  .controls {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px 26px;
+    margin: 30px 0 32px; font-size: 12px;
+  }
+  .controls div { display: flex; align-items: center; color: rgba(233, 243, 241, 0.56); }
+  .controls kbd {
+    min-width: 66px; margin-right: 12px; padding: 4px 8px; text-align: center;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: 10px; letter-spacing: 0.12em;
+    color: #ffe4b0; background: rgba(255, 220, 160, 0.05);
+    border: 1px solid rgba(255, 220, 160, 0.3); border-bottom-width: 2px; border-radius: 3px;
+  }
+  .btn {
+    appearance: none; cursor: pointer; padding: 16px 30px; border-radius: 2px;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: 12px; font-weight: 700;
+    letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold);
+    background: rgba(255, 207, 135, 0.06); border: 1px solid rgba(255, 207, 135, 0.55);
+    transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .btn:hover { background: rgba(255, 207, 135, 0.16); box-shadow: 0 0 34px rgba(255, 180, 90, 0.22); transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .foot {
+    margin: 20px 0 0; font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(233, 243, 241, 0.36);
+  }
+
+  /* ---- HUD ---- */
+  #hud {
+    position: fixed; inset: 0; z-index: 5; pointer-events: none;
+    transition: opacity 0.3s ease, visibility 0.3s;
+  }
+  .hud-top { display: flex; justify-content: space-between; align-items: flex-start; padding: 26px 30px; }
+  .badge {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 3px;
+    padding: 11px 16px; backdrop-filter: blur(7px);
+    font-family: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  }
+  .badge.shards { display: flex; align-items: center; gap: 12px; }
+  .gem {
+    width: 13px; height: 13px; transform: rotate(45deg);
+    background: linear-gradient(135deg, #d9fbff, #46c8f0);
+    box-shadow: 0 0 16px rgba(120, 226, 255, 0.85);
+  }
+  #shard-count { font-size: 22px; font-weight: 700; letter-spacing: 0.04em; color: #e6fbff; }
+  .badge .label { font-size: 9px; letter-spacing: 0.26em; color: rgba(233, 243, 241, 0.45); }
+  .badge.shards.pulse #shard-count { animation: shard-pop 0.5s ease; }
+  @keyframes shard-pop { 0% { transform: scale(1); } 35% { transform: scale(1.22); color: #fff; } 100% { transform: scale(1); } }
+
+  .badge.side { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
+  #hearts { font-size: 26px; line-height: 0.8; letter-spacing: 7px; color: rgba(255, 255, 255, 0.16); }
+  #hearts .heart { transition: color 0.2s ease, text-shadow 0.2s ease; }
+  #hearts .heart.full { color: #ff8073; text-shadow: 0 0 14px rgba(255, 92, 72, 0.75); }
+  #gravity-chip {
+    display: flex; align-items: center; gap: 7px; padding-top: 7px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.12);
+    font-size: 9px; letter-spacing: 0.2em; color: var(--gold);
+  }
+  #gravity-chip::before { content: "↓"; font-size: 13px; }
+  #gravity-chip.inverted { color: var(--cyan); }
+  #gravity-chip.inverted::before { content: "↑"; }
+
+  #crosshair {
+    position: fixed; left: 50%; top: 50%; width: 20px; height: 20px;
+    transform: translate(-50%, -50%); pointer-events: none;
+  }
+  #crosshair::before, #crosshair::after {
+    content: ""; position: absolute; background: rgba(220, 247, 255, 0.8);
+    box-shadow: 0 0 6px rgba(140, 230, 255, 0.85);
+  }
+  #crosshair::before { left: 0; top: 9px; width: 20px; height: 1px; }
+  #crosshair::after { left: 9px; top: 0; width: 1px; height: 20px; }
+
+  #hotbar { position: fixed; left: 30px; bottom: 28px; display: flex; gap: 10px; }
+  .slot {
+    position: relative; width: 88px; height: 64px; padding: 9px 10px;
+    background: var(--panel); border: 1px solid rgba(255, 255, 255, 0.13); border-radius: 3px;
+    backdrop-filter: blur(7px); transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .slot.selected {
+    transform: translateY(-5px); border-color: rgba(255, 216, 144, 0.85);
+    box-shadow: 0 0 20px rgba(255, 200, 120, 0.22), inset 0 0 14px rgba(255, 200, 120, 0.08);
+  }
+  .slot .key {
+    position: absolute; top: 3px; right: 7px;
+    font-family: ui-monospace, monospace; font-size: 9px; color: rgba(255, 255, 255, 0.35);
+  }
+  .slot .swatch { display: block; height: 18px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35); }
+  .slot .name {
+    display: block; margin-top: 7px; font-family: ui-monospace, monospace;
+    font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(233, 243, 241, 0.66);
+  }
+  .slot .count {
+    position: absolute; right: 8px; bottom: 3px;
+    font-family: ui-monospace, monospace; font-size: 15px; font-weight: 700; color: #ffeac0;
+  }
+
+  #toast {
+    position: fixed; left: 50%; top: 98px; transform: translateX(-50%);
+    padding: 10px 22px; background: rgba(7, 10, 19, 0.82); border-left: 2px solid var(--gold);
+    font-family: ui-monospace, monospace; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
+    white-space: nowrap; opacity: 0; pointer-events: none;
+  }
+  #toast[data-tone="cyan"] { border-left-color: var(--cyan); color: #d8f8ff; }
+  #toast[data-tone="danger"] { border-left-color: #ff6f60; color: #ffd9d3; }
+  #toast[data-tone="warn"] { border-left-color: #ffab5e; color: #ffe3c0; }
+  #toast.show { animation: toast-in 3.2s ease forwards; }
+  @keyframes toast-in {
+    0% { opacity: 0; transform: translate(-50%, -8px); }
+    9% { opacity: 1; transform: translate(-50%, 0); }
+    82% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -4px); }
+  }
+
+  .hint {
+    position: fixed; right: 30px; bottom: 30px; max-width: 420px; text-align: right;
+    font-family: ui-monospace, monospace; font-size: 9px; letter-spacing: 0.14em;
+    text-transform: uppercase; line-height: 1.9; color: rgba(233, 243, 241, 0.36);
+  }
+
+  #damage-flash {
+    position: fixed; inset: 0; z-index: 8; pointer-events: none; opacity: 0;
+    box-shadow: inset 0 0 170px rgba(255, 62, 45, 0.85);
+  }
+  #damage-flash.hit { animation: hurt 0.55s ease-out; }
+  @keyframes hurt { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+  /* ---- pause + end ---- */
+  .screen.dim { background: rgba(3, 5, 12, 0.72); backdrop-filter: blur(6px); justify-content: center; }
+  .panel {
+    width: min(580px, 90vw); padding: 42px 46px; background: rgba(7, 11, 20, 0.9);
+    border: 1px solid rgba(255, 220, 160, 0.24); border-radius: 3px; text-align: left;
+    box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
+  }
+  .panel h2 {
+    margin: 14px 0 10px; font-family: Georgia, serif; font-weight: 400; font-size: clamp(38px, 5vw, 58px);
+    line-height: 0.95; letter-spacing: 0.02em; color: #f7eeda;
+  }
+  .panel p.copy { margin: 0 0 26px; font-size: 14px; line-height: 1.7; color: var(--muted); }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 20px; margin: 0 0 32px; }
+  .stats div { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 9px; }
+  .stats span {
+    display: block; font-family: ui-monospace, monospace; font-size: 9px;
+    letter-spacing: 0.16em; text-transform: uppercase; color: rgba(233, 243, 241, 0.42);
+  }
+  .stats strong { display: block; margin-top: 5px; font-size: 19px; font-weight: 600; color: #ffe8bd; }
+  #pause-screen { flex-direction: column; gap: 18px; text-align: center; }
+  #pause-screen h2 { margin: 0; font-family: Georgia, serif; font-weight: 400; font-size: 46px; letter-spacing: 0.04em; }
+  #pause-screen p { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Fliprock Isles: mine, build and flip gravity between two floating voxel islands"></canvas>
+
+<div id="hud" class="hidden">
+  <div class="hud-top">
+    <div class="badge shards" id="shard-badge">
+      <span class="gem"></span>
+      <span id="shard-count">0 / 12</span>
+      <span class="label">SKY SHARDS</span>
+    </div>
+    <div class="badge side">
+      <div id="hearts"></div>
+      <div id="gravity-chip"><span id="gravity-value">GRAVITY DOWN</span></div>
+    </div>
+  </div>
+  <div id="toast"></div>
+  <div id="crosshair"></div>
+  <div id="hotbar"></div>
+  <div class="hint">WASD walk · space jump · G flip gravity · LMB mine · RMB build<br>1–4 block · R restart · M mute</div>
+</div>
+<div id="damage-flash"></div>
+
+<div id="title-screen" class="screen title">
+  <div class="title-inner">
+    <p class="kicker">Two islands · one void · twelve shards</p>
+    <h1>FLIPROCK<span>ISLES</span></h1>
+    <p class="lede">A low isle of sunmoss, an inverted isle hanging above it, and a long dark between. Mine, build, and flip your own gravity to walk the underside of the sky — then gather all twelve Sky Shards.</p>
+    <div class="controls">
+      <div><kbd>W A S D</kbd><span>walk</span></div>
+      <div><kbd>MOUSE</kbd><span>look</span></div>
+      <div><kbd>SPACE</kbd><span>jump</span></div>
+      <div><kbd>LMB</kbd><span>mine a block</span></div>
+      <div><kbd>RMB</kbd><span>place a block</span></div>
+      <div><kbd>G</kbd><span>flip gravity</span></div>
+      <div><kbd>R</kbd><span>restart the run</span></div>
+      <div><kbd>M</kbd><span>mute sound</span></div>
+    </div>
+    <button id="start-button" class="btn" type="button">Enter the isles</button>
+    <p class="foot">Three hearts. Fall into the void and lose one.</p>
+  </div>
+</div>
+
+<div id="pause-screen" class="screen dim hidden">
+  <h2>PAUSED</h2>
+  <p>The isles wait. Click below to take the pick up again.</p>
+  <button id="pause-button" class="btn" type="button">Resume</button>
+</div>
+
+<div id="end-screen" class="screen dim hidden">
+  <div class="panel">
+    <p class="kicker" id="end-kicker">The isles fall silent</p>
+    <h2 id="end-title">CLAIMED BY THE VOID</h2>
+    <p class="copy" id="end-copy"></p>
+    <div class="stats" id="end-stats"></div>
+    <button id="end-button" class="btn" type="button">Try again</button>
+    <p class="foot">or press R</p>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.min.js"
+  }
+}
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
